@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
@@ -105,7 +107,7 @@
 
       <div class="p-6 sm:p-8">
         <div class="mb-6">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 text-center">Escolha um perfil de demonstração</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 text-center">Perfis do portal</p>
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" id="btn-demo-gerente" onclick="selectLoginProfile('gerente')"
               class="flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all">
@@ -127,7 +129,7 @@
             <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">E-mail de acesso</label>
             <div class="relative">
               <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-email" type="email" required value="gerente@casadoacai.com.br"
+              <input id="login-email" type="email" required placeholder="seuemail@empresa.com" autocomplete="username"
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm transition" />
             </div>
           </div>
@@ -136,7 +138,7 @@
             <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Senha</label>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-password" type="password" required value="123456"
+              <input id="login-password" type="password" required placeholder="Digite sua senha" autocomplete="current-password"
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm transition" />
             </div>
           </div>
@@ -153,14 +155,9 @@
           </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 bg-slate-50 rounded-xl p-3">
-          <p class="font-semibold text-slate-700 flex items-center gap-1.5">
-            <i data-lucide="info" class="w-3.5 h-3.5 text-acai-700"></i>
-            Credenciais de Demonstração:
-          </p>
-          <p><strong class="text-acai-900">Gerente:</strong> gerente@casadoacai.com.br / 123456</p>
-          <p><strong class="text-slate-700">Funcionário:</strong> joao@casadoacai.com.br / 123456</p>
-        </div>
+        <p class="mt-6 text-center text-[11px] text-slate-400">
+          O acesso é exclusivo para colaboradores cadastrados pela gerência.
+        </p>
       </div>
     </div>
   </section>
@@ -217,7 +214,7 @@
         <div class="flex items-center gap-3 mb-3 px-2">
           <div class="w-9 h-9 rounded-full bg-gold-500 text-acai-950 font-bold text-sm flex items-center justify-center">MS</div>
           <div class="min-w-0">
-            <p class="text-sm font-semibold truncate">Mariana Souza</p>
+            <p id="manager-profile-name" class="text-sm font-semibold truncate">Gerente</p>
             <p class="text-[11px] text-leaf-100 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-leaf-600 inline-block"></span> Gerente Geral
             </p>
@@ -353,7 +350,7 @@
                   <i data-lucide="lock" class="w-4 h-4 text-gold-500"></i> Privacidade Ativa
                 </p>
                 <p class="text-[11px] text-amber-800 leading-relaxed">
-                  Todos os dados são salvos localmente no seu navegador para esta demonstração.
+                  Acesso autenticado via Supabase Auth com controle de permissões por perfil.
                 </p>
               </div>
             </div>
@@ -598,8 +595,8 @@
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
         <div class="w-12 h-12 rounded-2xl bg-acai-100 text-acai-900 font-bold text-lg flex items-center justify-center">JG</div>
         <div>
-          <h2 class="font-bold text-slate-800 text-base">Olá, João Gabriel!</h2>
-          <p class="text-xs text-slate-500">Atendente • Turno da Tarde • Funcionário do Mês</p>
+          <h2 id="employee-greeting-name" class="font-bold text-slate-800 text-base">Olá, Colaborador!</h2>
+          <p id="employee-greeting-role" class="text-xs text-slate-500">Casa do Açaí</p>
         </div>
       </div>
 
@@ -874,9 +871,11 @@
   <!-- JAVASCRIPT PURO                                           -->
   <!-- ========================================================= -->
   <script>
+    // Conexão com o Supabase (troque apenas a chave pública abaixo)
     const SUPABASE_URL = 'https://xqwhiowxvfnjmwqvtrtb.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-e3QVsJksjy4PHnh78eaRQ_o-08u4C3';
+    const SUPABASE_ANON_KEY = 'COLE_AQUI_A_CHAVE_PUBLICA';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const STORAGE_KEY = 'casa_do_acai_rh_v2';
 
     const defaultEmployees = [
@@ -1022,27 +1021,22 @@
       }, 3200);
     }
 
-    // ---------- 1. LOGIN ----------
+    // ---------- 1. LOGIN (SUPABASE AUTH) ----------
     function selectLoginProfile(role) {
       const btnG = document.getElementById('btn-demo-gerente');
       const btnF = document.getElementById('btn-demo-funcionario');
-      const email = document.getElementById('login-email');
-      const password = document.getElementById('login-password');
       document.getElementById('login-error').classList.add('hidden');
 
       if (role === 'gerente') {
         btnG.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all';
         btnF.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-acai-200 font-semibold text-xs transition-all';
-        email.value = 'gerente@casadoacai.com.br';
       } else {
         btnF.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all';
         btnG.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-acai-200 font-semibold text-xs transition-all';
-        email.value = 'joao@casadoacai.com.br';
       }
-      password.value = '123456';
     }
 
-   async function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
@@ -1057,7 +1051,7 @@
       });
 
       if (error || !data.user) {
-        errText.textContent = 'E-mail ou senha incorretos no Supabase.';
+        errText.textContent = 'E-mail ou senha incorretos.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1071,6 +1065,7 @@
       document.getElementById('login-screen').classList.add('hidden');
 
       if (ficha?.perfil === 'gerente') {
+        document.getElementById('manager-profile-name').textContent = ficha.nome || 'Gerente';
         document.getElementById('manager-app').classList.remove('hidden');
         populateEmployeeSelects();
         renderDashboard();
@@ -1080,6 +1075,8 @@
         renderVacationPanel();
         showToast(`Bem-vinda, ${ficha.nome}! Acesso total liberado.`);
       } else {
+        document.getElementById('employee-greeting-name').textContent = `Olá, ${ficha?.nome || 'Colaborador'}!`;
+        document.getElementById('employee-greeting-role').textContent = ficha?.cargo || 'Casa do Açaí';
         document.getElementById('employee-app').classList.remove('hidden');
         startLiveClock();
         switchEmployeeTab('punch');
@@ -1089,10 +1086,12 @@
       lucide.createIcons();
     }
 
-    function logout() {
+    async function logout() {
+      await supabaseClient.auth.signOut();
       document.getElementById('manager-app').classList.add('hidden');
       document.getElementById('employee-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
       if (clockInterval) clearInterval(clockInterval);
     }
 
@@ -1644,7 +1643,6 @@
       const totalDays = getDaysInMonth(monthStr);
       const monthSchedule = {};
 
-      // Coleta os finais de semana (domingos) do mês
       let weekendIndex = 0;
       const dayWeekendMap = {};
       for (let d = 1; d <= totalDays; d++) {
@@ -1665,7 +1663,6 @@
           if (dow === emp.fixedDayOff) {
             st = 'FS';
           } else if (dow === 0) {
-            // Revezamento justo: cada funcionário folga em domingos alternados
             if ((dayWeekendMap[d] + empIdx) % 2 === 0) st = 'FD';
           }
           monthSchedule[emp.id][d] = st;
@@ -1894,21 +1891,18 @@
     }
 
     function registerPunch(stepKey, label) {
-      // Trava booleana contra clique duplo rápido
       if (isPunchProcessing) return;
       isPunchProcessing = true;
 
       if (!state.punches[todayKey]) state.punches[todayKey] = {};
       const todayPunches = state.punches[todayKey];
 
-      // Impede registro duplicado
       if (todayPunches[stepKey]) {
         showToast(`${label} já foi registrada hoje às ${todayPunches[stepKey]}.`, 'info');
         isPunchProcessing = false;
         return;
       }
 
-      // Garante ordem sequencial
       const expectedStep = punchSteps.find(s => !todayPunches[s.key]);
       if (!expectedStep || expectedStep.key !== stepKey) {
         showToast(`Registre primeiro: ${expectedStep ? expectedStep.label : ''}`, 'error');
@@ -1922,7 +1916,6 @@
       renderPunchButtons();
       showToast(`${label} registrada às ${now}!`);
 
-      // Libera a trava após pequeno debounce
       setTimeout(() => { isPunchProcessing = false; }, 500);
     }
 
