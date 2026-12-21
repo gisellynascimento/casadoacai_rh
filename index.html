@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons via CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -874,6 +874,9 @@
   <!-- JAVASCRIPT PURO                                           -->
   <!-- ========================================================= -->
   <script>
+    const SUPABASE_URL = 'https://xqwhiowxvfnjmwqvtrtb.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-e3QVsJksjy4PHnh78eaRQ_o-08u4C3';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const STORAGE_KEY = 'casa_do_acai_rh_v2';
 
     const defaultEmployees = [
@@ -1039,23 +1042,35 @@
       password.value = '123456';
     }
 
-    function handleLogin(e) {
+   async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
       const errBox = document.getElementById('login-error');
       const errText = document.getElementById('login-error-text');
 
-      if (password !== '123456') {
-        errText.textContent = 'Senha incorreta. Para demonstração, utilize 123456.';
+      errBox.classList.add('hidden');
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error || !data.user) {
+        errText.textContent = 'E-mail ou senha incorretos no Supabase.';
         errBox.classList.remove('hidden');
         return;
       }
 
-      errBox.classList.add('hidden');
+      const { data: ficha } = await supabaseClient
+        .from('funcionarios')
+        .select('id, nome, perfil, cargo')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
       document.getElementById('login-screen').classList.add('hidden');
 
-      if (email.includes('gerente')) {
+      if (ficha?.perfil === 'gerente') {
         document.getElementById('manager-app').classList.remove('hidden');
         populateEmployeeSelects();
         renderDashboard();
@@ -1063,7 +1078,7 @@
         renderPayrollList();
         renderSchedule();
         renderVacationPanel();
-        showToast('Bem-vinda, Mariana! Acesso total liberado.');
+        showToast(`Bem-vinda, ${ficha.nome}! Acesso total liberado.`);
       } else {
         document.getElementById('employee-app').classList.remove('hidden');
         startLiveClock();
