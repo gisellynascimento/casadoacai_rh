@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa do Açaí — Portal Interno de Gestão</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            acai: {
+              950: '#2E0A57',
+              900: '#4A148C',
+              800: '#581C87',
+              700: '#6B21A8',
+              600: '#7E22CE',
+              100: '#F3E8FF',
+              50: '#FAF5FF',
+            },
+            leaf: {
+              600: '#16A34A',
+              100: '#DCFCE7',
+            },
+            gold: {
+              500: '#F59E0B',
+              100: '#FEF3C7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF5FF;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Estilos de impressão exclusivos para o Holerite */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #payslip-print-area, #payslip-print-area * {
+        visibility: visible;
+      }
+      #payslip-print-area {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        padding: 24px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- CONTAINER DE NOTIFICAÇÃO TOAST (Substitui alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. TELA DE LOGIN                                          -->
+  <!-- ========================================================= -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-acai-950 via-acai-900 to-acai-800">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden fade-in border border-white/10">
+      <div class="bg-acai-900 text-white px-6 py-8 text-center relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-acai-700/40 blur-xl"></div>
+        <div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-leaf-600/20 blur-xl"></div>
+        <div class="relative z-10 inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-4 shadow-lg">
+          <i data-lucide="cherry" class="w-9 h-9 text-gold-500"></i>
+        </div>
+        <h1 class="relative z-10 text-2xl font-extrabold tracking-tight">Casa do Açaí</h1>
+        <p class="relative z-10 text-acai-100 text-sm mt-1">Portal Interno de Equipe &amp; RH</p>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div class="mb-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 text-center">Escolha um perfil de demonstração</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-demo-gerente" onclick="selectLoginProfile('gerente')"
+              class="flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+              <span>Gerente</span>
+              <span class="text-[10px] font-normal text-acai-700">Acesso Total</span>
+            </button>
+            <button type="button" id="btn-demo-funcionario" onclick="selectLoginProfile('funcionario')"
+              class="flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-acai-200 font-semibold text-xs transition-all">
+              <i data-lucide="user" class="w-5 h-5"></i>
+              <span>Funcionário</span>
+              <span class="text-[10px] font-normal text-slate-400">Acesso Restrito</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">E-mail de acesso</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="login-email" type="email" required value="gerente@casadoacai.com.br"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Senha</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="login-password" type="password" required value="123456"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="login-error-text"></span>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-acai-900 hover:bg-acai-800 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-acai-900/20 flex items-center justify-center gap-2 transition">
+            <span>Entrar no Portal</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 bg-slate-50 rounded-xl p-3">
+          <p class="font-semibold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-acai-700"></i>
+            Credenciais de Demonstração:
+          </p>
+          <p><strong class="text-acai-900">Gerente:</strong> gerente@casadoacai.com.br / 123456</p>
+          <p><strong class="text-slate-700">Funcionário:</strong> joao@casadoacai.com.br / 123456</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. PAINEL DA GERENTE (ACESSO TOTAL)                       -->
+  <!-- ========================================================= -->
+  <div id="manager-app" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar Desktop -->
+    <aside class="hidden md:flex md:w-64 lg:w-72 flex-col bg-acai-950 text-white shrink-0 sticky top-0 h-screen">
+      <div class="p-6 flex items-center gap-3 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
+          <i data-lucide="cherry" class="w-6 h-6 text-gold-500"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-base leading-tight">Casa do Açaí</h2>
+          <p class="text-[11px] text-acai-100/80">Painel da Gerente</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <button onclick="switchManagerTab('dashboard')" data-tab="dashboard"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-acai-800 text-white transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Visão Geral</span>
+        </button>
+        <button onclick="switchManagerTab('employees')" data-tab="employees"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-acai-100/80 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span>Fichas da Equipe</span>
+        </button>
+
+        <div class="pt-4 mt-2 border-t border-white/10 px-4">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-acai-100/50 mb-1.5">Gestão Operacional</p>
+        </div>
+        <button onclick="switchManagerTab('payroll')" data-tab="payroll"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-acai-100/80 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="file-signature" class="w-5 h-5"></i>
+          <span>Folha de Pagamento</span>
+        </button>
+        <button onclick="switchManagerTab('schedule')" data-tab="schedule"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-acai-100/80 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          <span>Escala &amp; Folgas</span>
+        </button>
+        <button onclick="switchManagerTab('vacation')" data-tab="vacation"
+          class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-acai-100/80 hover:bg-white/10 hover:text-white transition">
+          <i data-lucide="palmtree" class="w-5 h-5"></i>
+          <span>Férias Parceladas</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3 mb-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-gold-500 text-acai-950 font-bold text-sm flex items-center justify-center">MS</div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate">Mariana Souza</p>
+            <p class="text-[11px] text-leaf-100 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-leaf-600 inline-block"></span> Gerente Geral
+            </p>
+          </div>
+        </div>
+        <button onclick="logout()"
+          class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/20 hover:text-red-200 text-xs font-medium transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Sair do Sistema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-0">
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="md:hidden w-9 h-9 rounded-xl bg-acai-900 flex items-center justify-center text-white">
+            <i data-lucide="cherry" class="w-5 h-5 text-gold-500"></i>
+          </div>
+          <div>
+            <h1 id="manager-page-title" class="text-base sm:text-lg font-bold text-acai-950 leading-tight">Visão Geral</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500">Unidade Centro • Acesso restrito à gerência</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openEmployeeModal()"
+            class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-acai-900 hover:bg-acai-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Novo Funcionário</span>
+            <span class="sm:hidden">Novo</span>
+          </button>
+          <button onclick="logout()" title="Sair"
+            class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- ABA: VISÃO GERAL -->
+        <div id="tab-dashboard" class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Equipe Ativa</p>
+                <h3 id="stat-total" class="text-2xl font-extrabold text-acai-950 mt-1">0</h3>
+                <p class="text-[11px] text-leaf-600 font-medium mt-1 flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Fichas atualizadas
+                </p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-acai-100 text-acai-900 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-red-200/70 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Alertas de Alergia</p>
+                <h3 id="stat-allergies" class="text-2xl font-extrabold text-red-600 mt-1">0</h3>
+                <p class="text-[11px] text-red-600 font-medium mt-1 flex items-center gap-1">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Atenção em emergência
+                </p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center">
+                <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">Holerites Pendentes</p>
+                <h3 id="stat-pending-payslips" class="text-2xl font-extrabold text-acai-950 mt-1">0</h3>
+                <p class="text-[11px] text-slate-500 mt-1">Aguardando assinatura</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-gold-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="file-signature" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-acai-900 to-acai-700 text-white rounded-2xl p-5 shadow-md flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-acai-100 flex items-center gap-1">
+                  <i data-lucide="trophy" class="w-3.5 h-3.5 text-gold-500"></i> Funcionário do Mês
+                </p>
+                <h3 class="text-lg font-extrabold mt-1 leading-tight">João Gabriel</h3>
+                <p class="text-[11px] text-gold-100 mt-1 font-medium">Bônus: R$ 250,00</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-white/15 text-gold-500 flex items-center justify-center">
+                <i data-lucide="award" class="w-6 h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h2 class="font-bold text-slate-800 text-sm sm:text-base">Equipe &amp; Alertas Rápidos</h2>
+                  <p class="text-xs text-slate-500">Clique em um colaborador para abrir a ficha cadastral completa</p>
+                </div>
+                <button onclick="switchManagerTab('employees')" class="text-xs font-semibold text-acai-800 hover:underline flex items-center gap-1">
+                  Ver todos <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div id="dashboard-employee-preview" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between space-y-5">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-acai-100 text-acai-900 text-xs font-semibold mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Atalhos Rápidos
+                </div>
+                <div class="space-y-2">
+                  <button onclick="switchManagerTab('payroll')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-acai-600 hover:bg-acai-50 flex items-center justify-between text-xs font-semibold text-slate-700 transition">
+                    <span class="flex items-center gap-2"><i data-lucide="file-signature" class="w-4 h-4 text-acai-800"></i> Gerar Holerite</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                  <button onclick="switchManagerTab('schedule')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-acai-600 hover:bg-acai-50 flex items-center justify-between text-xs font-semibold text-slate-700 transition">
+                    <span class="flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-leaf-600"></i> Revezamento de Folgas</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                  <button onclick="switchManagerTab('vacation')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-acai-600 hover:bg-acai-50 flex items-center justify-between text-xs font-semibold text-slate-700 transition">
+                    <span class="flex items-center gap-2"><i data-lucide="palmtree" class="w-4 h-4 text-amber-600"></i> Planejar Férias</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="bg-gold-100/60 border border-gold-500/30 rounded-xl p-4">
+                <p class="text-xs font-bold text-amber-900 flex items-center gap-1.5 mb-1">
+                  <i data-lucide="lock" class="w-4 h-4 text-gold-500"></i> Privacidade Ativa
+                </p>
+                <p class="text-[11px] text-amber-800 leading-relaxed">
+                  Todos os dados são salvos localmente no seu navegador para esta demonstração.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA: FICHAS DA EQUIPE -->
+        <div id="tab-employees" class="hidden space-y-5 fade-in">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" oninput="renderEmployees()" placeholder="Buscar por nome, cargo, alergia ou tipo sanguíneo..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm transition" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="filter-allergy-btn" onclick="toggleAllergyFilter()"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-red-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-red-500"></i>
+                <span>Apenas com alergia</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="employees-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <div id="employees-empty" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+            <i data-lucide="user-x" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-700">Nenhum funcionário encontrado</p>
+            <p class="text-xs text-slate-500 mt-1">Tente outro termo de busca ou limpe o filtro de alergias.</p>
+          </div>
+        </div>
+
+        <!-- ABA: FOLHA DE PAGAMENTO -->
+        <div id="tab-payroll" class="hidden space-y-6 fade-in">
+          <!-- Formulário de geração -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base">Gerar Novo Holerite</h2>
+                <p class="text-xs text-slate-500">Preencha os proventos e descontos para cálculo automático em tempo real</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-acai-100 text-acai-900 text-xs font-semibold">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Cálculo Automático
+              </span>
+            </div>
+
+            <form id="payroll-form" onsubmit="createPayslip(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Funcionário *</label>
+                  <select id="pay-employee" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-acai-700 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Mês de Referência *</label>
+                  <input id="pay-month" type="month" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-acai-700 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Salário Base (R$) *</label>
+                  <input id="pay-base" type="number" step="0.01" min="0" value="1850.00" oninput="calcNetPay()"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-acai-700 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Horas Extras (R$)</label>
+                  <input id="pay-overtime" type="number" step="0.01" min="0" value="0.00" oninput="calcNetPay()"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-acai-700 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Bônus / Funcionário do Mês (R$)</label>
+                  <input id="pay-bonus" type="number" step="0.01" min="0" value="0.00" oninput="calcNetPay()"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-acai-700 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Vales / Descontos (R$)</label>
+                  <input id="pay-discounts" type="number" step="0.01" min="0" value="0.00" oninput="calcNetPay()"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-acai-700 outline-none" />
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-3 border-t border-slate-100">
+                <div class="bg-acai-50 border border-acai-100 rounded-2xl px-4 py-3 flex items-center justify-between sm:justify-start gap-4">
+                  <span class="text-xs font-semibold text-acai-800 uppercase tracking-wider">Valor Líquido Previsto</span>
+                  <span id="pay-net-preview" class="text-xl font-extrabold text-acai-950">R$ 1.850,00</span>
+                </div>
+                <button type="submit" class="px-5 py-3 rounded-xl bg-acai-900 hover:bg-acai-800 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Gerar Holerite</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Lista de Holerites -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Holerites Gerados</h3>
+              <p class="text-xs text-slate-500">Abra qualquer holerite para imprimir/salvar PDF ou coletar a assinatura digital</p>
+            </div>
+            <div id="payroll-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- ABA: ESCALA & FOLGAS -->
+        <div id="tab-schedule" class="hidden space-y-5 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base">Escala Mensal &amp; Revezamento de Fim de Semana</h2>
+                <p class="text-xs text-slate-500">Defina a folga semanal fixa de cada colaborador e gere o revezamento automático de sábados e domingos.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="schedule-month" type="month" onchange="renderSchedule()"
+                  class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-acai-700" />
+                <button onclick="generateAutoSchedule()"
+                  class="px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-green-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                  <i data-lucide="wand-2" class="w-4 h-4"></i>
+                  <span>Gerar Revezamento Automático</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Configuração de folga semanal fixa -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Folga Semanal Fixa por Funcionário</p>
+              <div id="fixed-dayoff-config" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Legenda -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span> Trabalha (T)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-leaf-100 border border-leaf-600/40 inline-block"></span> Folga Semanal (FS)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-acai-100 border border-acai-600/40 inline-block"></span> Folga FDS (FD)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-gold-100 border border-gold-500/50 inline-block"></span> Férias (FÉ)</span>
+              <span class="text-slate-400 italic ml-auto">Clique em qualquer célula para alternar o status manualmente.</span>
+            </div>
+          </div>
+
+          <!-- Tabela responsiva -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto">
+            <table id="schedule-table" class="w-full text-xs border-collapse min-w-[900px]"></table>
+          </div>
+        </div>
+
+        <!-- ABA: FÉRIAS PARCELADAS -->
+        <div id="tab-vacation" class="hidden space-y-6 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base">Planejamento de Férias Parceladas</h2>
+                <p class="text-xs text-slate-500">Regra CLT: até 3 períodos, mínimo de 14 dias em um deles e nenhum menor que 5 dias.</p>
+              </div>
+              <select id="vac-employee" onchange="renderVacationPanel()"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-acai-700 outline-none"></select>
+            </div>
+
+            <!-- Barra de saldo -->
+            <div class="bg-acai-50 border border-acai-100 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-acai-900">Saldo de Férias (Total: 30 dias)</span>
+                <span id="vac-remaining-text" class="font-extrabold text-acai-950">30 dias restantes</span>
+              </div>
+              <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-acai-100">
+                <div id="vac-progress-bar" class="h-full bg-leaf-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="vac-used-text" class="text-[11px] text-slate-600">0 dias agendados de 30.</p>
+            </div>
+
+            <!-- Validação inline em tempo real -->
+            <div id="vac-validation-box" class="hidden rounded-2xl p-3.5 text-xs font-medium flex items-start gap-2.5"></div>
+
+            <!-- Cards dos 3 períodos -->
+            <div id="vac-periods-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="saveVacationPlan()" id="vac-save-btn"
+                class="px-5 py-2.5 rounded-xl bg-acai-900 hover:bg-acai-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Salvar Férias do Funcionário</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Navegação Inferior Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg">
+      <button onclick="switchManagerTab('dashboard')" data-tab="dashboard"
+        class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-acai-900 bg-acai-50 text-[10px] font-semibold">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
+      </button>
+      <button onclick="switchManagerTab('employees')" data-tab="employees"
+        class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px] font-medium">
+        <i data-lucide="users" class="w-5 h-5"></i><span>Fichas</span>
+      </button>
+      <button onclick="switchManagerTab('payroll')" data-tab="payroll"
+        class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px] font-medium">
+        <i data-lucide="file-signature" class="w-5 h-5"></i><span>Folha</span>
+      </button>
+      <button onclick="switchManagerTab('schedule')" data-tab="schedule"
+        class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px] font-medium">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Escala</span>
+      </button>
+      <button onclick="switchManagerTab('vacation')" data-tab="vacation"
+        class="nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px] font-medium">
+        <i data-lucide="palmtree" class="w-5 h-5"></i><span>Férias</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. VISÃO DO FUNCIONÁRIO (ACESSO RESTRITO)                 -->
+  <!-- ========================================================= -->
+  <div id="employee-app" class="hidden min-h-screen bg-acai-50 flex flex-col">
+    <header class="bg-acai-900 text-white px-4 sm:px-6 h-16 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+          <i data-lucide="cherry" class="w-5 h-5 text-gold-500"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base leading-tight">Casa do Açaí</h1>
+          <p class="text-[11px] text-acai-100">Portal do Colaborador</p>
+        </div>
+      </div>
+      <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Sair
+      </button>
+    </header>
+
+    <!-- Abas do Funcionário -->
+    <div class="bg-white border-b border-slate-200 px-4">
+      <div class="max-w-3xl mx-auto flex gap-1 overflow-x-auto no-scrollbar py-2">
+        <button onclick="switchEmployeeTab('punch')" data-etab="punch" class="emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-acai-900 text-white shrink-0">Meu Ponto</button>
+        <button onclick="switchEmployeeTab('payslip')" data-etab="payslip" class="emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">Meu Holerite</button>
+        <button onclick="switchEmployeeTab('schedule')" data-etab="schedule" class="emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">Minha Escala</button>
+        <button onclick="switchEmployeeTab('vacation')" data-etab="vacation" class="emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">Minhas Férias</button>
+      </div>
+    </div>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-3xl w-full mx-auto space-y-5 fade-in">
+      <!-- Saudação -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-acai-100 text-acai-900 font-bold text-lg flex items-center justify-center">JG</div>
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">Olá, João Gabriel!</h2>
+          <p class="text-xs text-slate-500">Atendente • Turno da Tarde • Funcionário do Mês</p>
+        </div>
+      </div>
+
+      <!-- ETAB: PONTO DIGITAL COM TRAVA SEQUENCIAL -->
+      <div id="etab-punch" class="space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-amber-900">Acesso Restrito</h3>
+            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">
+              Cada etapa do ponto só pode ser registrada <strong>uma única vez por dia</strong> e segue a ordem correta (Entrada → Saída Almoço → Volta Almoço → Saída).
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-4">
+          <h3 class="font-bold text-slate-800 flex items-center justify-center gap-2 text-sm">
+            <i data-lucide="fingerprint" class="w-5 h-5 text-acai-800"></i> Folha de Ponto Digital
+          </h3>
+          <div id="live-clock" class="text-3xl font-extrabold text-acai-900 tracking-tight">--:--:--</div>
+
+          <!-- Mensagem inline de status -->
+          <div id="punch-status-msg" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-center gap-2"></div>
+
+          <!-- 4 Botões sequenciais -->
+          <div id="punch-buttons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <div class="flex justify-end pt-2 border-t border-slate-100">
+            <button onclick="resetTodayPunchDemo()" class="text-[11px] text-slate-400 hover:text-acai-800 underline">
+              Simular novo dia (resetar registros de teste)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAB: MEU HOLERITE -->
+      <div id="etab-payslip" class="hidden space-y-4">
+        <div id="employee-payslip-list" class="space-y-3"></div>
+      </div>
+
+      <!-- ETAB: MINHA ESCALA (SOMENTE LEITURA) -->
+      <div id="etab-schedule" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-acai-800"></i> Minha Escala do Mês (Somente Leitura)
+          </h3>
+          <div id="employee-schedule-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+        </div>
+      </div>
+
+      <!-- ETAB: MINHAS FÉRIAS -->
+      <div id="etab-vacation" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <i data-lucide="palmtree" class="w-4 h-4 text-amber-600"></i> Minhas Férias Agendadas
+          </h3>
+          <div id="employee-vacation-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. MODAL: FICHA CADASTRAL COMPLETA (GERENTE)              -->
+  <!-- ========================================================= -->
+  <div id="employee-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col fade-in">
+      <div class="bg-acai-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="clipboard-list" class="w-5 h-5 text-gold-500"></i>
+          <div>
+            <h3 id="modal-title" class="font-bold text-base leading-tight">Ficha Cadastral do Funcionário</h3>
+            <p class="text-[11px] text-acai-100">Acesso exclusivo da gerente</p>
+          </div>
+        </div>
+        <button onclick="closeEmployeeModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="employee-form" onsubmit="saveEmployee(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <input type="hidden" id="emp-id" />
+
+        <div id="modal-allergy-banner" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3.5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-red-800 uppercase tracking-wide">Atenção: Alergia Grave Registrada</p>
+            <p id="modal-allergy-banner-text" class="text-xs text-red-700 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div id="form-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-3.5 py-2.5 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="form-error-text"></span>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-acai-800 mb-3 flex items-center gap-1.5">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i> Dados Pessoais
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="emp-name" class="block text-xs font-medium text-slate-700 mb-1">Nome completo *</label>
+              <input id="emp-name" type="text" placeholder="Ex.: Maria Clara Oliveira"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+            </div>
+            <div>
+              <label for="emp-age" class="block text-xs font-medium text-slate-700 mb-1">Idade *</label>
+              <input id="emp-age" type="number" min="16" max="90" placeholder="Ex.: 24"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="emp-address" class="block text-xs font-medium text-slate-700 mb-1">Endereço completo *</label>
+              <input id="emp-address" type="text" placeholder="Rua, número, bairro, cidade"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+            </div>
+            <div>
+              <label for="emp-marital" class="block text-xs font-medium text-slate-700 mb-1">Estado civil</label>
+              <select id="emp-marital"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm bg-white">
+                <option value="Solteiro(a)">Solteiro(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="União Estável">União Estável</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viúvo(a)">Viúvo(a)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-acai-800 mb-3 flex items-center gap-1.5">
+            <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i> Saúde &amp; Alergias
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="emp-blood" class="block text-xs font-medium text-slate-700 mb-1">Tipo sanguíneo</label>
+              <select id="emp-blood"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm bg-white">
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="Não informado">Não informado</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="emp-allergy" class="block text-xs font-medium text-slate-700 mb-1">Alergias (deixe vazio se não houver)</label>
+              <input id="emp-allergy" type="text" oninput="updateAllergyBannerPreview()" placeholder="Ex.: Amendoim, dipirona, frutos do mar"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-2.5 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+              <input id="emp-allergy-severe" type="checkbox" onchange="updateAllergyBannerPreview()"
+                class="w-4 h-4 rounded text-red-600 focus:ring-red-500 border-slate-300" />
+              <label for="emp-allergy-severe" class="text-xs font-medium text-slate-700 cursor-pointer">
+                Marcar como <span class="text-red-600 font-bold">alergia grave</span> (exibe alerta vermelho na listagem e na ficha)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-acai-800 mb-3 flex items-center gap-1.5">
+            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Contato de Emergência / Familiar
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="emp-emergency-name" class="block text-xs font-medium text-slate-700 mb-1">Nome e parentesco *</label>
+              <input id="emp-emergency-name" type="text" placeholder="Ex.: Rosana Silva (Mãe)"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+            </div>
+            <div>
+              <label for="emp-emergency-phone" class="block text-xs font-medium text-slate-700 mb-1">Telefone de contato *</label>
+              <div class="flex gap-2">
+                <input id="emp-emergency-phone" type="tel" oninput="updateCallButton()" placeholder="(22) 99999-0000"
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-acai-700 focus:border-acai-700 outline-none text-sm" />
+                <a id="modal-call-btn" href="#" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-green-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+                  <i data-lucide="phone" class="w-4 h-4"></i>
+                  <span>Ligar</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeEmployeeModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-acai-900 hover:bg-acai-800 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Salvar Ficha</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. MODAL: HOLERITE & ASSINATURA DIGITAL EM CANVAS         -->
+  <!-- ========================================================= -->
+  <div id="payslip-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div id="payslip-print-area" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col fade-in">
+      <div class="bg-acai-900 text-white px-6 py-4 flex items-center justify-between shrink-0 no-print">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="file-signature" class="w-5 h-5 text-gold-500"></i>
+          <div>
+            <h3 class="font-bold text-base leading-tight">Recibo de Pagamento (Holerite)</h3>
+            <p class="text-[11px] text-acai-100">Casa do Açaí • Unidade Centro</p>
+          </div>
+        </div>
+        <button onclick="closePayslipModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <div id="payslip-detail-content" class="space-y-4"></div>
+
+        <!-- Área de assinatura -->
+        <div id="signature-section" class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-acai-800">Assinatura Digital do Colaborador</p>
+            <button id="sig-clear-btn" type="button" onclick="clearSignatureCanvas()" class="no-print text-xs font-semibold text-red-600 hover:underline">
+              Limpar
+            </button>
+          </div>
+
+          <div id="sig-canvas-wrapper" class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 overflow-hidden touch-none">
+            <canvas id="signature-canvas" class="w-full h-36 block cursor-crosshair"></canvas>
+          </div>
+
+          <div id="sig-saved-wrapper" class="hidden rounded-2xl border border-leaf-600/30 bg-leaf-100/40 p-3 text-center space-y-1.5">
+            <img id="sig-saved-img" alt="Assinatura digital" class="max-h-24 mx-auto" />
+            <p id="sig-saved-meta" class="text-[11px] font-medium text-leaf-600"></p>
+          </div>
+
+          <p id="sig-error" class="hidden text-xs text-red-600 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 no-print">
+        <button type="button" onclick="window.print()"
+          class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / PDF
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePayslipModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-medium">
+            Fechar
+          </button>
+          <button id="sig-confirm-btn" type="button" onclick="confirmSignature()"
+            class="px-4 py-2 rounded-xl bg-leaf-600 hover:bg-green-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="check" class="w-4 h-4"></i> Confirmar Assinatura
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT PURO                                           -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'casa_do_acai_rh_v2';
+
+    const defaultEmployees = [
+      {
+        id: 1,
+        name: 'João Gabriel Santos',
+        role: 'Atendente • Funcionário do Mês',
+        age: 22,
+        address: 'Rua das Palmeiras, 145 - Centro',
+        marital: 'Solteiro(a)',
+        blood: 'O+',
+        allergy: 'Amendoim e castanhas',
+        allergySevere: true,
+        emergencyName: 'Márcia Santos (Mãe)',
+        emergencyPhone: '(22) 99812-4410',
+        fixedDayOff: 2 // Terça
+      },
+      {
+        id: 2,
+        name: 'Ana Paula Ferreira',
+        role: 'Montadora de Açaí',
+        age: 27,
+        address: 'Av. Beira Rio, 320 - Jardim Bela Vista',
+        marital: 'Casado(a)',
+        blood: 'A+',
+        allergy: '',
+        allergySevere: false,
+        emergencyName: 'Carlos Ferreira (Esposo)',
+        emergencyPhone: '(22) 99745-1029',
+        fixedDayOff: 3 // Quarta
+      },
+      {
+        id: 3,
+        name: 'Lucas Henrique Almeida',
+        role: 'Caixa',
+        age: 19,
+        address: 'Travessa São João, 48 - Parque Novo',
+        marital: 'Solteiro(a)',
+        blood: 'B-',
+        allergy: 'Dipirona',
+        allergySevere: true,
+        emergencyName: 'Roberto Almeida (Pai)',
+        emergencyPhone: '(22) 99603-8871',
+        fixedDayOff: 4 // Quinta
+      },
+      {
+        id: 4,
+        name: 'Camila Rodrigues Lima',
+        role: 'Atendente & Limpeza',
+        age: 31,
+        address: 'Rua Projetada B, 88 - Vila Nova',
+        marital: 'União Estável',
+        blood: 'O-',
+        allergy: 'Poeira / Rinite leve',
+        allergySevere: false,
+        emergencyName: 'Fernanda Lima (Irmã)',
+        emergencyPhone: '(22) 99920-5532',
+        fixedDayOff: 1 // Segunda
+      }
+    ];
+
+    const currentMonthStr = new Date().toISOString().slice(0, 7);
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    let state = loadState();
+    let onlyAllergyFilter = false;
+    let clockInterval = null;
+    let isPunchProcessing = false;
+    let currentPayslipId = null;
+
+    // Variáveis do canvas de assinatura
+    let sigCanvas, sigCtx, isDrawing = false, hasDrawn = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        employees: defaultEmployees,
+        payslips: [
+          {
+            id: 101,
+            employeeId: 1,
+            employeeName: 'João Gabriel Santos',
+            month: currentMonthStr,
+            base: 1850,
+            overtime: 120,
+            bonus: 250,
+            discounts: 80,
+            net: 2140,
+            status: 'Aguardando Assinatura',
+            signature: null,
+            signedAt: null
+          }
+        ],
+        schedules: {}, // { 'YYYY-MM': { empId: { day: 'T'|'FS'|'FD'|'FE' } } }
+        vacations: {
+          1: [
+            { start: '2026-07-01', days: 15 },
+            { start: '2026-11-10', days: 10 }
+          ]
+        },
+        punches: {} // { 'YYYY-MM-DD': { entrada: '08:00:00', ... } }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pay-month').value = currentMonthStr;
+      document.getElementById('schedule-month').value = currentMonthStr;
+      lucide.createIcons();
+    });
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-leaf-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-acai-900 text-white'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // ---------- 1. LOGIN ----------
+    function selectLoginProfile(role) {
+      const btnG = document.getElementById('btn-demo-gerente');
+      const btnF = document.getElementById('btn-demo-funcionario');
+      const email = document.getElementById('login-email');
+      const password = document.getElementById('login-password');
+      document.getElementById('login-error').classList.add('hidden');
+
+      if (role === 'gerente') {
+        btnG.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all';
+        btnF.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-acai-200 font-semibold text-xs transition-all';
+        email.value = 'gerente@casadoacai.com.br';
+      } else {
+        btnF.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-acai-900 bg-acai-50 text-acai-900 font-semibold text-xs transition-all';
+        btnG.className = 'flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-acai-200 font-semibold text-xs transition-all';
+        email.value = 'joao@casadoacai.com.br';
+      }
+      password.value = '123456';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      if (password !== '123456') {
+        errText.textContent = 'Senha incorreta. Para demonstração, utilize 123456.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      document.getElementById('login-screen').classList.add('hidden');
+
+      if (email.includes('gerente')) {
+        document.getElementById('manager-app').classList.remove('hidden');
+        populateEmployeeSelects();
+        renderDashboard();
+        renderEmployees();
+        renderPayrollList();
+        renderSchedule();
+        renderVacationPanel();
+        showToast('Bem-vinda, Mariana! Acesso total liberado.');
+      } else {
+        document.getElementById('employee-app').classList.remove('hidden');
+        startLiveClock();
+        switchEmployeeTab('punch');
+        renderPunchButtons();
+        showToast('Login realizado! Área restrita ao colaborador.', 'info');
+      }
+      lucide.createIcons();
+    }
+
+    function logout() {
+      document.getElementById('manager-app').classList.add('hidden');
+      document.getElementById('employee-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      if (clockInterval) clearInterval(clockInterval);
+    }
+
+    // ---------- 2. NAVEGAÇÃO GERENTE ----------
+    function switchManagerTab(tab) {
+      ['dashboard', 'employees', 'payroll', 'schedule', 'vacation'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      const titles = {
+        dashboard: 'Visão Geral',
+        employees: 'Fichas da Equipe',
+        payroll: 'Folha de Pagamento',
+        schedule: 'Escala & Folgas',
+        vacation: 'Férias Parceladas'
+      };
+      document.getElementById('manager-page-title').textContent = titles[tab] || 'Visão Geral';
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium bg-acai-800 text-white transition'
+          : 'nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-acai-100/80 hover:bg-white/10 hover:text-white transition';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-acai-900 bg-acai-50 text-[10px] font-semibold'
+          : 'nav-btn-mobile flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px] font-medium';
+      });
+
+      if (tab === 'payroll') { populateEmployeeSelects(); renderPayrollList(); }
+      if (tab === 'schedule') renderSchedule();
+      if (tab === 'vacation') { populateEmployeeSelects(); renderVacationPanel(); }
+      if (tab === 'dashboard') renderDashboard();
+      lucide.createIcons();
+    }
+
+    function populateEmployeeSelects() {
+      const options = state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      const paySel = document.getElementById('pay-employee');
+      const vacSel = document.getElementById('vac-employee');
+      if (paySel) {
+        const cur = paySel.value;
+        paySel.innerHTML = options;
+        if (cur) paySel.value = cur;
+      }
+      if (vacSel) {
+        const cur = vacSel.value;
+        vacSel.innerHTML = options;
+        if (cur) vacSel.value = cur;
+      }
+    }
+
+    function getInitials(name) {
+      return name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+    }
+
+    function renderDashboard() {
+      const total = state.employees.length;
+      const severeCount = state.employees.filter(e => e.allergySevere && e.allergy.trim()).length;
+      const pendingPay = state.payslips.filter(p => p.status !== 'Assinado').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-allergies').textContent = severeCount;
+      document.getElementById('stat-pending-payslips').textContent = pendingPay;
+
+      const preview = document.getElementById('dashboard-employee-preview');
+      preview.innerHTML = state.employees.slice(0, 4).map(emp => {
+        const hasSevere = emp.allergySevere && emp.allergy.trim();
+        return `
+          <div onclick="openEmployeeModal(${emp.id})" class="px-5 py-3.5 hover:bg-acai-50/60 cursor-pointer flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-acai-100 text-acai-900 font-bold text-xs flex items-center justify-center shrink-0">
+                ${getInitials(emp.name)}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 truncate">${emp.name}</p>
+                <p class="text-xs text-slate-500 truncate">${emp.age} anos • Sangue ${emp.blood}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${hasSevere
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">
+                    <i data-lucide="alert-triangle" class="w-3 h-3"></i> Alergia
+                  </span>`
+                : `<span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">
+                    Sem alerta grave
+                  </span>`
+              }
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleAllergyFilter() {
+      onlyAllergyFilter = !onlyAllergyFilter;
+      const btn = document.getElementById('filter-allergy-btn');
+      btn.className = onlyAllergyFilter
+        ? 'px-3.5 py-2.5 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-1.5 transition'
+        : 'px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-red-300 text-xs font-semibold flex items-center gap-1.5 transition';
+      renderEmployees();
+    }
+
+    function renderEmployees() {
+      const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+      const grid = document.getElementById('employees-grid');
+      const empty = document.getElementById('employees-empty');
+
+      const filtered = state.employees.filter(emp => {
+        const matchesQuery =
+          emp.name.toLowerCase().includes(query) ||
+          (emp.role || '').toLowerCase().includes(query) ||
+          emp.allergy.toLowerCase().includes(query) ||
+          emp.blood.toLowerCase().includes(query);
+        const matchesAllergy = !onlyAllergyFilter || (emp.allergySevere && emp.allergy.trim());
+        return matchesQuery && matchesAllergy;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(emp => {
+        const hasSevere = emp.allergySevere && emp.allergy.trim();
+        const telHref = `tel:${emp.emergencyPhone.replace(/\D/g, '')}`;
+        return `
+          <div class="bg-white rounded-2xl border ${hasSevere ? 'border-red-200' : 'border-slate-200/80'} shadow-sm p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-acai-900 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                    ${getInitials(emp.name)}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-900 text-sm truncate">${emp.name}</h3>
+                    <p class="text-[11px] text-slate-500 truncate">${emp.role || 'Equipe'}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-acai-50 text-acai-900 text-[11px] font-bold shrink-0">${emp.blood}</span>
+              </div>
+
+              <div class="mt-4 space-y-2 text-xs text-slate-600">
+                <p class="flex items-center gap-2">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                  <span>${emp.age} anos • ${emp.marital}</span>
+                </p>
+                <p class="flex items-start gap-2">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span class="line-clamp-1">${emp.address}</span>
+                </p>
+                ${hasSevere
+                  ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-red-100 text-red-700 text-[11px] font-bold mt-1">
+                      <i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i>
+                      <span>Alergia grave: ${emp.allergy}</span>
+                    </div>`
+                  : `<p class="flex items-center gap-2">
+                      <i data-lucide="heart" class="w-3.5 h-3.5 text-leaf-600 shrink-0"></i>
+                      <span>${emp.allergy ? emp.allergy : 'Nenhuma alergia registrada'}</span>
+                    </p>`
+                }
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <a href="${telHref}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-leaf-100 hover:bg-leaf-600 hover:text-white text-leaf-600 text-xs font-semibold transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>Ligar</span>
+              </a>
+              <button onclick="openEmployeeModal(${emp.id})"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-acai-50 hover:bg-acai-900 hover:text-white text-acai-900 text-xs font-semibold transition">
+                <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+                <span>Abrir Ficha</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ---------- 3. MODAL FICHA CADASTRAL ----------
+    function openEmployeeModal(id = null) {
+      const modal = document.getElementById('employee-modal');
+      document.getElementById('form-error').classList.add('hidden');
+
+      if (id) {
+        const emp = state.employees.find(e => e.id === id);
+        if (!emp) return;
+        document.getElementById('modal-title').textContent = 'Editar Ficha Cadastral';
+        document.getElementById('emp-id').value = emp.id;
+        document.getElementById('emp-name').value = emp.name;
+        document.getElementById('emp-age').value = emp.age;
+        document.getElementById('emp-address').value = emp.address;
+        document.getElementById('emp-marital').value = emp.marital;
+        document.getElementById('emp-blood').value = emp.blood;
+        document.getElementById('emp-allergy').value = emp.allergy;
+        document.getElementById('emp-allergy-severe').checked = emp.allergySevere;
+        document.getElementById('emp-emergency-name').value = emp.emergencyName;
+        document.getElementById('emp-emergency-phone').value = emp.emergencyPhone;
+      } else {
+        document.getElementById('modal-title').textContent = 'Nova Ficha Cadastral';
+        document.getElementById('employee-form').reset();
+        document.getElementById('emp-id').value = '';
+        document.getElementById('emp-blood').value = 'O+';
+      }
+
+      updateAllergyBannerPreview();
+      updateCallButton();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEmployeeModal() {
+      document.getElementById('employee-modal').classList.add('hidden');
+    }
+
+    function updateAllergyBannerPreview() {
+      const allergy = document.getElementById('emp-allergy').value.trim();
+      const isSevere = document.getElementById('emp-allergy-severe').checked;
+      const banner = document.getElementById('modal-allergy-banner');
+      if (allergy && isSevere) {
+        document.getElementById('modal-allergy-banner-text').textContent = allergy;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateCallButton() {
+      const phone = document.getElementById('emp-emergency-phone').value.replace(/\D/g, '');
+      const btn = document.getElementById('modal-call-btn');
+      btn.href = phone ? `tel:${phone}` : '#';
+      btn.classList.toggle('opacity-50', !phone);
+      btn.classList.toggle('pointer-events-none', !phone);
+    }
+
+    function saveEmployee(e) {
+      e.preventDefault();
+      const id = document.getElementById('emp-id').value;
+      const name = document.getElementById('emp-name').value.trim();
+      const age = parseInt(document.getElementById('emp-age').value, 10);
+      const address = document.getElementById('emp-address').value.trim();
+      const marital = document.getElementById('emp-marital').value;
+      const blood = document.getElementById('emp-blood').value;
+      const allergy = document.getElementById('emp-allergy').value.trim();
+      const allergySevere = document.getElementById('emp-allergy-severe').checked;
+      const emergencyName = document.getElementById('emp-emergency-name').value.trim();
+      const emergencyPhone = document.getElementById('emp-emergency-phone').value.trim();
+
+      const errBox = document.getElementById('form-error');
+      const errText = document.getElementById('form-error-text');
+
+      if (!name || name.length < 3) {
+        errText.textContent = 'Informe o nome completo do funcionário.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!age || age < 16 || age > 90) {
+        errText.textContent = 'Informe uma idade válida (entre 16 e 90 anos).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!address) {
+        errText.textContent = 'O endereço completo é obrigatório.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!emergencyName || !emergencyPhone) {
+        errText.textContent = 'Preencha o nome e o telefone do contato de emergência/familiar.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+
+      if (id) {
+        const idx = state.employees.findIndex(item => item.id === Number(id));
+        if (idx !== -1) {
+          state.employees[idx] = {
+            ...state.employees[idx],
+            name, age, address, marital, blood, allergy,
+            allergySevere: allergy ? allergySevere : false,
+            emergencyName, emergencyPhone
+          };
+          showToast(`Ficha de ${name} atualizada com sucesso!`);
+        }
+      } else {
+        state.employees.unshift({
+          id: Date.now(),
+          name, role: 'Atendente', age, address, marital, blood, allergy,
+          allergySevere: allergy ? allergySevere : false,
+          emergencyName, emergencyPhone,
+          fixedDayOff: 2
+        });
+        showToast(`${name} cadastrado(a) com sucesso!`);
+      }
+
+      saveState();
+      populateEmployeeSelects();
+      closeEmployeeModal();
+      renderDashboard();
+      renderEmployees();
+    }
+
+    // ---------- 4. FOLHA DE PAGAMENTO & ASSINATURA EM CANVAS ----------
+    function calcNetPay() {
+      const base = parseFloat(document.getElementById('pay-base').value) || 0;
+      const overtime = parseFloat(document.getElementById('pay-overtime').value) || 0;
+      const bonus = parseFloat(document.getElementById('pay-bonus').value) || 0;
+      const discounts = parseFloat(document.getElementById('pay-discounts').value) || 0;
+      const net = Math.max(0, base + overtime + bonus - discounts);
+      document.getElementById('pay-net-preview').textContent = formatBRL(net);
+      return { base, overtime, bonus, discounts, net };
+    }
+
+    function createPayslip(e) {
+      e.preventDefault();
+      const empId = Number(document.getElementById('pay-employee').value);
+      const emp = state.employees.find(x => x.id === empId);
+      const month = document.getElementById('pay-month').value;
+      if (!emp || !month) return;
+
+      const { base, overtime, bonus, discounts, net } = calcNetPay();
+      const payslip = {
+        id: Date.now(),
+        employeeId: emp.id,
+        employeeName: emp.name,
+        month, base, overtime, bonus, discounts, net,
+        status: 'Aguardando Assinatura',
+        signature: null,
+        signedAt: null
+      };
+      state.payslips.unshift(payslip);
+      saveState();
+      renderPayrollList();
+      renderDashboard();
+      showToast(`Holerite de ${emp.name} (${month}) gerado!`);
+    }
+
+    function renderPayrollList() {
+      const list = document.getElementById('payroll-list');
+      if (state.payslips.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Nenhum holerite gerado ainda.</div>`;
+        return;
+      }
+      list.innerHTML = state.payslips.map(p => {
+        const signed = p.status === 'Assinado';
+        return `
+          <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-bold text-slate-800 text-sm">${p.employeeName}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${signed ? 'bg-leaf-100 text-leaf-600' : 'bg-gold-100 text-amber-800'}">
+                  ${p.status}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Referência: <strong>${p.month}</strong> • Líquido: <strong class="text-acai-900">${formatBRL(p.net)}</strong></p>
+            </div>
+            <button onclick="openPayslipModal(${p.id})"
+              class="px-4 py-2 rounded-xl bg-acai-50 hover:bg-acai-900 hover:text-white text-acai-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="${signed ? 'eye' : 'pen-tool'}" class="w-4 h-4"></i>
+              <span>${signed ? 'Visualizar / Imprimir' : 'Abrir e Assinar'}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openPayslipModal(id) {
+      const p = state.payslips.find(x => x.id === id);
+      if (!p) return;
+      currentPayslipId = id;
+
+      document.getElementById('payslip-detail-content').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h4 class="font-extrabold text-acai-950 text-base">Casa do Açaí</h4>
+            <p class="text-xs text-slate-500">Recibo de Pagamento • Ref.: ${p.month}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.status === 'Assinado' ? 'bg-leaf-100 text-leaf-600' : 'bg-gold-100 text-amber-800'}">${p.status}</span>
+        </div>
+        <p class="text-sm"><strong>Colaborador:</strong> ${p.employeeName}</p>
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 divide-y divide-slate-200 text-xs">
+          <div class="px-4 py-2.5 flex justify-between"><span>Salário Base</span><span class="font-semibold">${formatBRL(p.base)}</span></div>
+          <div class="px-4 py-2.5 flex justify-between"><span>Horas Extras</span><span class="font-semibold text-leaf-600">+ ${formatBRL(p.overtime)}</span></div>
+          <div class="px-4 py-2.5 flex justify-between"><span>Bônus / Premiações</span><span class="font-semibold text-leaf-600">+ ${formatBRL(p.bonus)}</span></div>
+          <div class="px-4 py-2.5 flex justify-between"><span>Vales / Descontos</span><span class="font-semibold text-red-600">- ${formatBRL(p.discounts)}</span></div>
+          <div class="px-4 py-3 flex justify-between bg-acai-50 font-extrabold text-sm text-acai-950 rounded-b-2xl">
+            <span>TOTAL LÍQUIDO</span><span>${formatBRL(p.net)}</span>
+          </div>
+        </div>
+      `;
+
+      const canvasWrap = document.getElementById('sig-canvas-wrapper');
+      const savedWrap = document.getElementById('sig-saved-wrapper');
+      const clearBtn = document.getElementById('sig-clear-btn');
+      const confirmBtn = document.getElementById('sig-confirm-btn');
+      document.getElementById('sig-error').classList.add('hidden');
+
+      if (p.signature) {
+        canvasWrap.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        confirmBtn.classList.add('hidden');
+        savedWrap.classList.remove('hidden');
+        document.getElementById('sig-saved-img').src = p.signature;
+        document.getElementById('sig-saved-meta').textContent = `Assinado digitalmente em ${p.signedAt}`;
+      } else {
+        savedWrap.classList.add('hidden');
+        canvasWrap.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+        confirmBtn.classList.remove('hidden');
+        document.getElementById('payslip-modal').classList.remove('hidden');
+        initSignatureCanvas();
+        lucide.createIcons();
+        return;
+      }
+
+      document.getElementById('payslip-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePayslipModal() {
+      document.getElementById('payslip-modal').classList.add('hidden');
+    }
+
+    function initSignatureCanvas() {
+      sigCanvas = document.getElementById('signature-canvas');
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCanvas.width = rect.width || 480;
+      sigCanvas.height = rect.height || 144;
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.lineWidth = 2.5;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#2E0A57';
+      hasDrawn = false;
+
+      const getPos = (ev) => {
+        const r = sigCanvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (ev) => {
+        ev.preventDefault();
+        isDrawing = true;
+        hasDrawn = true;
+        const pos = getPos(ev);
+        sigCtx.beginPath();
+        sigCtx.moveTo(pos.x, pos.y);
+      };
+      const move = (ev) => {
+        if (!isDrawing) return;
+        ev.preventDefault();
+        const pos = getPos(ev);
+        sigCtx.lineTo(pos.x, pos.y);
+        sigCtx.stroke();
+      };
+      const end = () => { isDrawing = false; };
+
+      sigCanvas.onmousedown = start;
+      sigCanvas.onmousemove = move;
+      sigCanvas.onmouseup = end;
+      sigCanvas.onmouseleave = end;
+      sigCanvas.ontouchstart = start;
+      sigCanvas.ontouchmove = move;
+      sigCanvas.ontouchend = end;
+    }
+
+    function clearSignatureCanvas() {
+      if (!sigCtx || !sigCanvas) return;
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasDrawn = false;
+    }
+
+    function confirmSignature() {
+      const err = document.getElementById('sig-error');
+      if (!hasDrawn) {
+        err.textContent = 'Por favor, desenhe sua assinatura no quadro acima antes de confirmar.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const idx = state.payslips.findIndex(x => x.id === currentPayslipId);
+      if (idx === -1) return;
+
+      const nowStr = new Date().toLocaleString('pt-BR');
+      state.payslips[idx].signature = sigCanvas.toDataURL('image/png');
+      state.payslips[idx].signedAt = nowStr;
+      state.payslips[idx].status = 'Assinado';
+      saveState();
+      renderPayrollList();
+      renderDashboard();
+      renderEmployeePayslips();
+      openPayslipModal(currentPayslipId);
+      showToast('Assinatura confirmada e salva no holerite!');
+    }
+
+    // ---------- 5. ESCALA & FOLGAS (REVEZAMENTO FDS) ----------
+    const dayNamesShort = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const statusStyles = {
+      T:  { label: 'T',  cls: 'bg-slate-50 text-slate-600 hover:bg-slate-200' },
+      FS: { label: 'FS', cls: 'bg-leaf-100 text-leaf-600 font-bold' },
+      FD: { label: 'FD', cls: 'bg-acai-100 text-acai-900 font-bold' },
+      FE: { label: 'FÉ', cls: 'bg-gold-100 text-amber-800 font-bold' }
+    };
+    const statusOrder = ['T', 'FS', 'FD', 'FE'];
+
+    function getDaysInMonth(monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function renderFixedDayOffConfig() {
+      const box = document.getElementById('fixed-dayoff-config');
+      box.innerHTML = state.employees.map(emp => `
+        <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <span class="font-medium text-slate-700 truncate">${emp.name.split(' ')[0]}</span>
+          <select onchange="updateFixedDayOff(${emp.id}, this.value)"
+            class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-semibold outline-none">
+            <option value="1" ${emp.fixedDayOff === 1 ? 'selected' : ''}>Seg</option>
+            <option value="2" ${emp.fixedDayOff === 2 ? 'selected' : ''}>Ter</option>
+            <option value="3" ${emp.fixedDayOff === 3 ? 'selected' : ''}>Qua</option>
+            <option value="4" ${emp.fixedDayOff === 4 ? 'selected' : ''}>Qui</option>
+            <option value="5" ${emp.fixedDayOff === 5 ? 'selected' : ''}>Sex</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function updateFixedDayOff(empId, val) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (emp) {
+        emp.fixedDayOff = Number(val);
+        saveState();
+      }
+    }
+
+    function generateAutoSchedule() {
+      const monthStr = document.getElementById('schedule-month').value || currentMonthStr;
+      const [y, m] = monthStr.split('-').map(Number);
+      const totalDays = getDaysInMonth(monthStr);
+      const monthSchedule = {};
+
+      // Coleta os finais de semana (domingos) do mês
+      let weekendIndex = 0;
+      const dayWeekendMap = {};
+      for (let d = 1; d <= totalDays; d++) {
+        const dow = new Date(y, m - 1, d).getDay();
+        if (dow === 6) {
+          dayWeekendMap[d] = weekendIndex;
+        } else if (dow === 0) {
+          dayWeekendMap[d] = weekendIndex;
+          weekendIndex++;
+        }
+      }
+
+      state.employees.forEach((emp, empIdx) => {
+        monthSchedule[emp.id] = {};
+        for (let d = 1; d <= totalDays; d++) {
+          const dow = new Date(y, m - 1, d).getDay();
+          let st = 'T';
+          if (dow === emp.fixedDayOff) {
+            st = 'FS';
+          } else if (dow === 0) {
+            // Revezamento justo: cada funcionário folga em domingos alternados
+            if ((dayWeekendMap[d] + empIdx) % 2 === 0) st = 'FD';
+          }
+          monthSchedule[emp.id][d] = st;
+        }
+      });
+
+      state.schedules[monthStr] = monthSchedule;
+      saveState();
+      renderSchedule();
+      showToast('Revezamento automático de finais de semana gerado!');
+    }
+
+    function toggleScheduleCell(monthStr, empId, day) {
+      if (!state.schedules[monthStr]) state.schedules[monthStr] = {};
+      if (!state.schedules[monthStr][empId]) state.schedules[monthStr][empId] = {};
+      const cur = state.schedules[monthStr][empId][day] || 'T';
+      const next = statusOrder[(statusOrder.indexOf(cur) + 1) % statusOrder.length];
+      state.schedules[monthStr][empId][day] = next;
+      saveState();
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const monthStr = document.getElementById('schedule-month').value || currentMonthStr;
+      renderFixedDayOffConfig();
+      if (!state.schedules[monthStr]) {
+        generateAutoSchedule();
+        return;
+      }
+
+      const [y, m] = monthStr.split('-').map(Number);
+      const totalDays = getDaysInMonth(monthStr);
+      const monthData = state.schedules[monthStr];
+
+      let thead = `<thead><tr class="bg-acai-900 text-white"><th class="sticky left-0 z-10 bg-acai-900 text-left px-3 py-2.5 font-semibold min-w-[140px]">Funcionário</th>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const dow = new Date(y, m - 1, d).getDay();
+        const isFds = dow === 0 || dow === 6;
+        thead += `<th class="px-1 py-2 text-center border-l border-white/10 ${isFds ? 'bg-acai-700' : ''}">
+          <div class="text-[10px] font-normal opacity-80">${dayNamesShort[dow]}</div>
+          <div class="font-bold">${d}</div>
+        </th>`;
+      }
+      thead += `</tr></thead>`;
+
+      let tbody = `<tbody class="divide-y divide-slate-200">`;
+      state.employees.forEach(emp => {
+        tbody += `<tr><td class="sticky left-0 z-10 bg-white px-3 py-2 font-semibold text-slate-800 border-r border-slate-200 whitespace-nowrap">${emp.name.split(' ').slice(0, 2).join(' ')}</td>`;
+        for (let d = 1; d <= totalDays; d++) {
+          const st = (monthData[emp.id] && monthData[emp.id][d]) || 'T';
+          const info = statusStyles[st] || statusStyles.T;
+          tbody += `<td onclick="toggleScheduleCell('${monthStr}', ${emp.id}, ${d})"
+            title="Clique para alterar"
+            class="border-l border-slate-100 text-center py-2 cursor-pointer select-none transition ${info.cls}">
+            ${info.label}
+          </td>`;
+        }
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+
+      document.getElementById('schedule-table').innerHTML = thead + tbody;
+    }
+
+    // ---------- 6. FÉRIAS PARCELADAS (CLT) ----------
+    function renderVacationPanel() {
+      const empId = Number(document.getElementById('vac-employee').value || state.employees[0]?.id);
+      if (!empId) return;
+      if (!state.vacations[empId]) state.vacations[empId] = [];
+      const periods = state.vacations[empId];
+
+      const grid = document.getElementById('vac-periods-grid');
+      grid.innerHTML = [0, 1, 2].map(i => {
+        const p = periods[i] || { start: '', days: '' };
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-acai-900">Período ${i + 1}</h4>
+              ${p.start || p.days ? `<button type="button" onclick="clearVacationPeriod(${empId}, ${i})" class="text-[11px] text-red-600 hover:underline">Limpar</button>` : ''}
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Data de Início</label>
+              <input type="date" id="vac-start-${i}" value="${p.start || ''}" oninput="validateVacationLive()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-acai-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Quantidade de Dias</label>
+              <input type="number" min="0" max="30" id="vac-days-${i}" value="${p.days || ''}" placeholder="Ex.: 14" oninput="validateVacationLive()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-acai-700" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      validateVacationLive();
+    }
+
+    function clearVacationPeriod(empId, idx) {
+      document.getElementById(`vac-start-${idx}`).value = '';
+      document.getElementById(`vac-days-${idx}`).value = '';
+      validateVacationLive();
+    }
+
+    function validateVacationLive() {
+      const active = [];
+      let total = 0;
+      for (let i = 0; i < 3; i++) {
+        const start = document.getElementById(`vac-start-${i}`)?.value || '';
+        const days = parseInt(document.getElementById(`vac-days-${i}`)?.value, 10) || 0;
+        if (days > 0 || start) active.push({ idx: i + 1, start, days });
+        total += days;
+      }
+
+      const remaining = 30 - total;
+      const pct = Math.min(100, Math.round((total / 30) * 100));
+      document.getElementById('vac-remaining-text').textContent =
+        remaining >= 0 ? `${remaining} dias restantes` : `${Math.abs(remaining)} dias excedidos`;
+      document.getElementById('vac-used-text').textContent = `${total} dias agendados de 30.`;
+
+      const bar = document.getElementById('vac-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = remaining < 0 ? 'h-full bg-red-600 transition-all duration-300' : 'h-full bg-leaf-600 transition-all duration-300';
+
+      const errors = [];
+      if (total > 30) errors.push('A soma dos períodos não pode ultrapassar 30 dias.');
+      active.forEach(p => {
+        if (p.days > 0 && p.days < 5) errors.push(`O Período ${p.idx} deve ter no mínimo 5 dias.`);
+        if (p.days > 0 && !p.start) errors.push(`Informe a data de início do Período ${p.idx}.`);
+      });
+      if (active.length > 0 && total > 0 && !active.some(p => p.days >= 14)) {
+        errors.push('Pelo menos um dos períodos deve ter no mínimo 14 dias corridos.');
+      }
+
+      const box = document.getElementById('vac-validation-box');
+      const saveBtn = document.getElementById('vac-save-btn');
+      if (errors.length > 0) {
+        box.className = 'rounded-2xl p-3.5 text-xs font-medium bg-red-50 border border-red-200 text-red-700 flex items-start gap-2.5';
+        box.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i><div>${errors.join('<br/>')}</div>`;
+        saveBtn.disabled = true;
+      } else if (active.length > 0) {
+        box.className = 'rounded-2xl p-3.5 text-xs font-medium bg-leaf-100/70 border border-leaf-600/30 text-leaf-600 flex items-center gap-2';
+        box.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Parcelamento válido de acordo com as regras trabalhistas.</span>`;
+        saveBtn.disabled = false;
+      } else {
+        box.classList.add('hidden');
+        saveBtn.disabled = false;
+      }
+      lucide.createIcons();
+    }
+
+    function saveVacationPlan() {
+      const empId = Number(document.getElementById('vac-employee').value);
+      const periods = [];
+      for (let i = 0; i < 3; i++) {
+        const start = document.getElementById(`vac-start-${i}`).value;
+        const days = parseInt(document.getElementById(`vac-days-${i}`).value, 10) || 0;
+        if (days > 0 && start) periods.push({ start, days });
+      }
+      state.vacations[empId] = periods;
+      saveState();
+      showToast('Férias salvas com sucesso!');
+    }
+
+    // ---------- 7. VISÃO DO FUNCIONÁRIO & PONTO SEM DUPLICAÇÃO ----------
+    const punchSteps = [
+      { key: 'entrada', label: 'Entrada', color: 'bg-leaf-600 hover:bg-green-700 text-white' },
+      { key: 'saidaAlmoco', label: 'Saída Almoço', color: 'bg-amber-500 hover:bg-amber-600 text-white' },
+      { key: 'voltaAlmoco', label: 'Volta Almoço', color: 'bg-acai-700 hover:bg-acai-800 text-white' },
+      { key: 'saida', label: 'Saída', color: 'bg-acai-900 hover:bg-acai-950 text-white' }
+    ];
+
+    function startLiveClock() {
+      const update = () => {
+        document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('pt-BR');
+      };
+      update();
+      clockInterval = setInterval(update, 1000);
+    }
+
+    function renderPunchButtons() {
+      if (!state.punches[todayKey]) state.punches[todayKey] = {};
+      const todayPunches = state.punches[todayKey];
+      const nextStepIdx = punchSteps.findIndex(s => !todayPunches[s.key]);
+
+      const grid = document.getElementById('punch-buttons-grid');
+      grid.innerHTML = punchSteps.map((step, idx) => {
+        const time = todayPunches[step.key];
+        const isDone = Boolean(time);
+        const isCurrent = idx === nextStepIdx;
+        const isDisabled = isDone || !isCurrent;
+
+        return `
+          <button type="button"
+            onclick="registerPunch('${step.key}', '${step.label}')"
+            ${isDisabled ? 'disabled' : ''}
+            class="p-3.5 rounded-2xl text-xs font-semibold flex items-center justify-between transition ${
+              isDone
+                ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
+                : isCurrent
+                  ? `${step.color} shadow-sm active:scale-[0.99]`
+                  : 'bg-slate-100 text-slate-400 border border-dashed border-slate-300 cursor-not-allowed'
+            }">
+            <span class="flex items-center gap-2">
+              <i data-lucide="${isDone ? 'check-circle-2' : isCurrent ? 'clock' : 'lock'}" class="w-4 h-4"></i>
+              <span>${step.label}</span>
+            </span>
+            <span class="font-bold">${isDone ? time : isCurrent ? 'Registrar agora' : 'Aguardando'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const statusMsg = document.getElementById('punch-status-msg');
+      if (nextStepIdx === -1) {
+        statusMsg.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-leaf-100 text-leaf-600 flex items-center justify-center gap-2';
+        statusMsg.innerHTML = `<i data-lucide="check-check" class="w-4 h-4"></i> Todos os pontos de hoje já foram registrados!`;
+      } else {
+        const registeredCount = Object.keys(todayPunches).length;
+        if (registeredCount > 0) {
+          statusMsg.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-acai-50 text-acai-900 flex items-center justify-center gap-2';
+          statusMsg.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i> Ponto já registrado hoje (${registeredCount}/4). Próxima etapa: <strong>${punchSteps[nextStepIdx].label}</strong>.`;
+        } else {
+          statusMsg.classList.add('hidden');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function registerPunch(stepKey, label) {
+      // Trava booleana contra clique duplo rápido
+      if (isPunchProcessing) return;
+      isPunchProcessing = true;
+
+      if (!state.punches[todayKey]) state.punches[todayKey] = {};
+      const todayPunches = state.punches[todayKey];
+
+      // Impede registro duplicado
+      if (todayPunches[stepKey]) {
+        showToast(`${label} já foi registrada hoje às ${todayPunches[stepKey]}.`, 'info');
+        isPunchProcessing = false;
+        return;
+      }
+
+      // Garante ordem sequencial
+      const expectedStep = punchSteps.find(s => !todayPunches[s.key]);
+      if (!expectedStep || expectedStep.key !== stepKey) {
+        showToast(`Registre primeiro: ${expectedStep ? expectedStep.label : ''}`, 'error');
+        isPunchProcessing = false;
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString('pt-BR');
+      todayPunches[stepKey] = now;
+      saveState();
+      renderPunchButtons();
+      showToast(`${label} registrada às ${now}!`);
+
+      // Libera a trava após pequeno debounce
+      setTimeout(() => { isPunchProcessing = false; }, 500);
+    }
+
+    function resetTodayPunchDemo() {
+      state.punches[todayKey] = {};
+      saveState();
+      renderPunchButtons();
+      showToast('Registros de ponto do dia resetados para novo teste.', 'info');
+    }
+
+    function switchEmployeeTab(tab) {
+      ['punch', 'payslip', 'schedule', 'vacation'].forEach(t => {
+        document.getElementById(`etab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.emp-tab-btn').forEach(btn => {
+        btn.className = btn.dataset.etab === tab
+          ? 'emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-acai-900 text-white shrink-0'
+          : 'emp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0';
+      });
+      if (tab === 'payslip') renderEmployeePayslips();
+      if (tab === 'schedule') renderEmployeeSchedule();
+      if (tab === 'vacation') renderEmployeeVacation();
+      lucide.createIcons();
+    }
+
+    function renderEmployeePayslips() {
+      const mySlips = state.payslips.filter(p => p.employeeId === 1);
+      const box = document.getElementById('employee-payslip-list');
+      if (mySlips.length === 0) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">Nenhum holerite disponível ainda.</div>`;
+        return;
+      }
+      box.innerHTML = mySlips.map(p => {
+        const signed = p.status === 'Assinado';
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-slate-900">Holerite • ${p.month}</p>
+              <p class="text-xs text-slate-500">Valor Líquido: <strong class="text-acai-900">${formatBRL(p.net)}</strong></p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${signed ? 'bg-leaf-100 text-leaf-600' : 'bg-gold-100 text-amber-800'}">${p.status}</span>
+            </div>
+            <button onclick="openPayslipModal(${p.id})" class="px-4 py-2 rounded-xl bg-acai-900 hover:bg-acai-800 text-white text-xs font-semibold transition">
+              ${signed ? 'Ver Holerite' : 'Assinar Agora'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEmployeeSchedule() {
+      if (!state.schedules[currentMonthStr]) generateAutoSchedule();
+      const myData = state.schedules[currentMonthStr][1] || {};
+      const totalDays = getDaysInMonth(currentMonthStr);
+      const grid = document.getElementById('employee-schedule-grid');
+      let html = '';
+      for (let d = 1; d <= totalDays; d++) {
+        const st = myData[d] || 'T';
+        const info = statusStyles[st] || statusStyles.T;
+        html += `<div class="p-2 rounded-xl border border-slate-200 ${info.cls}">
+          <div class="text-[10px] opacity-75">Dia ${d}</div>
+          <div class="font-bold text-[11px]">${info.label}</div>
+        </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderEmployeeVacation() {
+      const myVac = state.vacations[1] || [];
+      const box = document.getElementById('employee-vacation-list');
+      if (myVac.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Nenhuma férias agendada até o momento.</p>`;
+        return;
+      }
+      box.innerHTML = myVac.map((p, i) => `
+        <div class="p-3.5 rounded-xl bg-acai-50 border border-acai-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-acai-900">Período ${i + 1}</span>
+          <span>Início: <strong>${p.start}</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-600 font-bold">${p.days} dias</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
